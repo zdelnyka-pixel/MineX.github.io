@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MineX — Український Minecraft сервер</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Exo+2:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --green: #00ff6a;
+      --green-dim: #00c84f;
+      --green-dark: #003d1a;
+      --dark: #080c08;
+      --dark2: #0e150e;
+      --dark3: #141e14;
+      --surface: rgba(10, 20, 10, 0.85);
+      --border: rgba(0, 255, 106, 0.18);
+      --red: #ff4444;
+      --gold: #ffd700;
+      --text: #c8e6c9;
+      --muted: #6b8f6b;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--dark);
+      color: var(--text);
+      font-family: 'Exo 2', sans-serif;
+      font-weight: 400;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Pixel grid background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0,255,106,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,255,106,0.03) 1px, transparent 1px);
+      background-size: 32px 32px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+
+    /* ── HEADER ── */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 999;
+      background: rgba(8, 12, 8, 0.95);
+      border-bottom: 2px solid var(--green-dark);
+      backdrop-filter: blur(12px);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 24px;
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .logo {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 1.6rem;
+      color: var(--green);
+      text-shadow: 0 0 20px var(--green), 0 0 60px rgba(0,255,106,0.3);
+      letter-spacing: 2px;
+      animation: glow 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes glow {
+      from { text-shadow: 0 0 20px var(--green), 0 0 40px rgba(0,255,106,0.3); }
+      to   { text-shadow: 0 0 30px var(--green), 0 0 80px rgba(0,255,106,0.5), 0 0 120px rgba(0,255,106,0.2); }
+    }
+
+    nav { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      padding: 8px 14px;
+      border-radius: 4px;
+      border: 1px solid transparent;
+      transition: all 0.2s;
+      text-transform: uppercase;
+    }
+
+    nav a:hover {
+      color: var(--green);
+      border-color: var(--border);
+      background: rgba(0,255,106,0.06);
+    }
+
+    nav a.nav-donate {
+      color: var(--gold);
+      border-color: rgba(255,215,0,0.3);
+      background: rgba(255,215,0,0.05);
+    }
+
+    nav a.nav-donate:hover {
+      background: rgba(255,215,0,0.12);
+      border-color: rgba(255,215,0,0.5);
+    }
+
+    nav a.nav-discord {
+      color: #7289da;
+      border-color: rgba(114,137,218,0.3);
+      background: rgba(114,137,218,0.05);
+    }
+
+    nav a.nav-discord:hover {
+      background: rgba(114,137,218,0.12);
+      border-color: rgba(114,137,218,0.5);
+    }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 92vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 80px 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 50% 60%, rgba(0,255,106,0.08) 0%, transparent 70%),
+        radial-gradient(ellipse 30% 30% at 20% 20%, rgba(0,200,80,0.05) 0%, transparent 60%);
+    }
+
+    .hero-eyebrow {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.55rem;
+      letter-spacing: 4px;
+      color: var(--green);
+      opacity: 0.7;
+      margin-bottom: 24px;
+      text-transform: uppercase;
+    }
+
+    .hero h1 {
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(2rem, 5vw, 3.8rem);
+      color: #fff;
+      line-height: 1.4;
+      margin-bottom: 16px;
+      text-shadow: 0 0 40px rgba(0,255,106,0.4);
+    }
+
+    .hero h1 span { color: var(--green); }
+
+    .hero-sub {
+      font-size: 1.15rem;
+      color: var(--muted);
+      max-width: 560px;
+      margin: 0 auto 48px;
+      font-weight: 300;
+    }
+
+    /* ── IP BLOCK ── */
+    .ip-block {
+      background: var(--dark3);
+      border: 2px solid var(--green-dark);
+      border-radius: 12px;
+      padding: 36px 40px;
+      max-width: 700px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .ip-block::before {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(0,255,106,0.2), transparent 50%, rgba(0,255,106,0.05));
+      pointer-events: none;
+    }
+
+    .ip-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .ip-versions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 28px;
+    }
+
+    .ip-item {
+      background: rgba(0,255,106,0.04);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      text-align: left;
+    }
+
+    .ip-tag {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.45rem;
+      color: var(--green);
+      opacity: 0.7;
+      letter-spacing: 2px;
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .ip-addr {
+      font-family: 'Exo 2', monospace;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fff;
+      word-break: break-all;
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--green);
+      color: #000;
+      border: none;
+      padding: 14px 32px;
+      font-family: 'Exo 2', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .copy-btn:hover {
+      background: #fff;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(0,255,106,0.4);
+    }
+
+    .ip-note {
+      margin-top: 14px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* ── SECTION ── */
+    section {
+      padding: 80px 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .section-label {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.5rem;
+      letter-spacing: 4px;
+      color: var(--green);
+      opacity: 0.6;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-family: 'Exo 2', sans-serif;
+      font-size: clamp(1.6rem, 3vw, 2.4rem);
+      font-weight: 900;
+      color: #fff;
+      margin-bottom: 16px;
+    }
+
+    .section-desc {
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 640px;
+      margin-bottom: 48px;
+    }
+
+    /* ── ABOUT ── */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      align-items: start;
+    }
+
+    .about-text p {
+      color: var(--text);
+      opacity: 0.85;
+      margin-bottom: 16px;
+      font-size: 0.97rem;
+    }
+
+    .features-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .feat-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      background: var(--dark3);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 18px;
+      transition: border-color 0.2s;
+    }
+
+    .feat-item:hover { border-color: rgba(0,255,106,0.4); }
+
+    .feat-icon {
+      font-size: 1.2rem;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .feat-text { font-size: 0.9rem; color: var(--text); opacity: 0.85; }
+
+    /* ── CARDS GRID ── */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+      margin-top: 48px;
+    }
+
+    .card {
+      background: var(--dark3);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 28px 22px;
+      text-align: center;
+      transition: all 0.25s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--green), transparent);
+      opacity: 0;
+      transition: opacity 0.25s;
+    }
+
+    .card:hover { border-color: rgba(0,255,106,0.35); transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,0.5); }
+    .card:hover::after { opacity: 1; }
+
+    .card-icon { font-size: 2rem; margin-bottom: 14px; display: block; }
+    .card h3 { color: var(--green); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; font-weight: 700; }
+    .card p { font-size: 0.88rem; color: var(--muted); line-height: 1.7; }
+    .card p strong { color: var(--text); font-weight: 600; }
+
+    /* ── DIVIDER ── */
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--green-dark), transparent);
+      margin: 0;
+    }
+
+    /* ── RULES ── */
+    .rules-container {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .rule-group {
+      background: var(--dark3);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .rule-group-header {
+      padding: 16px 22px;
+      background: rgba(0,255,106,0.04);
+      border-bottom: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--green);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .rules-list {
+      padding: 16px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rule-item {
+      display: flex;
+      gap: 12px;
+      font-size: 0.88rem;
+      color: var(--text);
+      opacity: 0.85;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+
+    .rule-item:last-child { border-bottom: none; }
+
+    .rule-num {
+      color: var(--green);
+      font-weight: 700;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.55rem;
+      padding-top: 4px;
+      flex-shrink: 0;
+      min-width: 36px;
+    }
+
+    .rule-penalty {
+      display: inline-block;
+      background: rgba(255,68,68,0.12);
+      border: 1px solid rgba(255,68,68,0.25);
+      color: #ff8080;
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 3px;
+      margin-left: 6px;
+      white-space: nowrap;
+    }
+
+    /* ── CTA ── */
+    .cta-section {
+      text-align: center;
+      padding: 100px 0;
+    }
+
+    .cta-section h2 {
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(1rem, 2.5vw, 1.8rem);
+      color: #fff;
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+
+    .cta-section h2 span { color: var(--green); }
+    .cta-section p { color: var(--muted); margin-bottom: 40px; font-size: 1rem; }
+
+    .btn-group { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+
+    .btn-primary {
+      background: var(--green);
+      color: #000;
+      padding: 14px 32px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-decoration: none;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary:hover { background: #fff; transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,255,106,0.3); }
+
+    .btn-secondary {
+      background: transparent;
+      color: #7289da;
+      padding: 14px 32px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-decoration: none;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      border: 2px solid rgba(114,137,218,0.4);
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-secondary:hover { background: rgba(114,137,218,0.1); border-color: #7289da; transform: translateY(-2px); }
+
+    /* ── FOOTER ── */
+    footer {
+      background: rgba(0,0,0,0.8);
+      border-top: 1px solid var(--green-dark);
+      padding: 40px 24px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+      position: relative;
+      z-index: 1;
+    }
+
+    footer .footer-logo {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.8rem;
+      color: var(--green);
+      opacity: 0.6;
+      margin-bottom: 12px;
+    }
+
+    /* ── TOAST ── */
+    #toast {
+      position: fixed;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--green);
+      color: #000;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 14px 28px;
+      border-radius: 8px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s;
+      z-index: 9999;
+    }
+
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      .logo { font-size: 1.1rem; }
+      .header-inner { flex-direction: column; gap: 16px; }
+      nav { justify-content: center; }
+      .ip-versions { grid-template-columns: 1fr; }
+      .about-grid { grid-template-columns: 1fr; }
+      .ip-block { padding: 24px 20px; }
+      section { padding: 60px 0; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header>
+  <div class="header-inner">
+    <div class="logo">MineX</div>
+    <nav>
+      <a href="#hero">Головна</a>
+      <a href="#about">Сервер</a>
+      <a href="#modes">Режими</a>
+      <a href="#rules">Правила</a>
+      <a class="nav-donate" href="https://minex-gameshare-pl.trademc.org/" target="_blank">⭐ Донат</a>
+      <a class="nav-discord" href="https://discord.gg/1461670461921296590" target="_blank">Discord</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ── HERO ── -->
+<section class="hero" id="hero">
+  <div>
+    <p class="hero-eyebrow">🇺🇦 Офіційний Minecraft сервер</p>
+    <h1>Твій світ.<br><span>Твої правила.</span></h1>
+    <p class="hero-sub">Ванільний сервер з топ-плагінами, чесною економікою та дружньою спільнотою. Версії 1.19 – 1.21</p>
+
+    <div class="ip-block">
+      <p class="ip-label">Підключитись до сервера</p>
+      <div class="ip-versions">
+        <div class="ip-item">
+          <span class="ip-tag">☕ Java Edition</span>
+          <span class="ip-addr">minex.gameshare.pl</span>
+        </div>
+        <div class="ip-item">
+          <span class="ip-tag">📱 Bedrock Edition</span>
+          <span class="ip-addr">159.69.70.65:25894</span>
+        </div>
+      </div>
+      <button class="copy-btn" onclick="copyIP()">
+        <span>📋</span> Скопіювати Java IP
+      </button>
+      <p class="ip-note">Натисни кнопку — IP скопіюється автоматично</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── ABOUT ── -->
+<section id="about">
+  <div class="container">
+    <p class="section-label">Про сервер</p>
+    <h2 class="section-title">Що таке MineX?</h2>
+    <p class="section-desc">Це місце, де кожен гравець відчуває себе вдома — від новачка до ветерана.</p>
+
+    <div class="about-grid">
+      <div class="about-text">
+        <p>MineX — це ванільний Minecraft сервер версії 1.21, оснащений продуманими плагінами, які роблять гру зручною, безпечною і цікавою. Ніяких лагів, ніяких багів — тільки чиста гра.</p>
+        <p>Щодня тисячі гравців занурюються у світ, де є чесна економіка, захист ділянок, зручні команди та регулярні події. Ми підтримуємо і ліцензійну, і піратську версію — тут рівні всі.</p>
+        <p>Наша команда адміністраторів стежить за порядком цілодобово, щоб ти міг насолоджуватися грою без стресу.</p>
+      </div>
+      <div class="features-list">
+        <div class="feat-item"><span class="feat-icon">🛡️</span><span class="feat-text">Захист ділянок від гриферів і злодіїв</span></div>
+        <div class="feat-item"><span class="feat-icon">💰</span><span class="feat-text">Чесна ігрова економіка з торгівлею та магазинами</span></div>
+        <div class="feat-item"><span class="feat-icon">🎉</span><span class="feat-text">Регулярні івенти та розіграші призів</span></div>
+        <div class="feat-item"><span class="feat-icon">⚡</span><span class="feat-text">Стабільний сервер без фризів і лагів</span></div>
+        <div class="feat-item"><span class="feat-icon">🤝</span><span class="feat-text">Підтримка Java і Bedrock, ліцензія і піратка</span></div>
+        <div class="feat-item"><span class="feat-icon">🔧</span><span class="feat-text">Постійні оновлення і новий контент</span></div>
+      </div>
+    </div>
+
+    <!-- Картки -->
+    <div id="modes" class="cards-grid">
+      <div class="card">
+        <span class="card-icon">⚔️</span>
+        <h3>Виживання</h3>
+        <p>Класичний Survival з захистом ділянок, економікою та дружньою спільнотою</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">🔥</span>
+        <h3>Гріферство</h3>
+        <p>Зони де можна влаштовувати рейди та знищувати бази суперників</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">☠️</span>
+        <h3>Анархія</h3>
+        <p>Повна свобода дій — для тих, хто любить хаос і виклики</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">🥊</span>
+        <h3>PVP-Дуелі</h3>
+        <p>Виклик один на один. Доведи, що ти кращий боєць на сервері</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">🛏️</span>
+        <h3>BedWars</h3>
+        <p>Захищай своє ліжко і знищуй ліжка ворогів у командних битвах</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">🗺️</span>
+        <h3>Версія</h3>
+        <p><strong>1.19 — 1.21</strong><br>Java та Bedrock.<br>Всі нові моби та предмети</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── RULES ── -->
+<section id="rules">
+  <div class="container">
+    <p class="section-label">Правила</p>
+    <h2 class="section-title">Правила сервера</h2>
+    <p class="section-desc">Правила прості і чесні — вони захищають твоє ігрове задоволення. Незнання правил не звільняє від відповідальності.</p>
+
+    <div class="rules-container">
+
+      <div class="rule-group">
+        <div class="rule-group-header">📋 1. Загальні положення</div>
+        <div class="rules-list">
+          <div class="rule-item"><span class="rule-num">1.1</span><span>Правила діють на всіх ігрових режимах MineX. Незнання правил не звільняє від відповідальності.</span></div>
+          <div class="rule-item"><span class="rule-num">1.2</span><span>Заборонено дюпати предмети або експлуатувати баги.</span></div>
+          <div class="rule-item"><span class="rule-num">1.3</span><span>Заборонено флудити та спамити в чаті. <span class="rule-penalty">Мут 4 год</span> (більше 2 однакових повідомлень за хвилину)</span></div>
+          <div class="rule-item"><span class="rule-num">1.4</span><span>Заборонено гриферити без дозволу власника будівлі.</span></div>
+          <div class="rule-item"><span class="rule-num">1.5</span><span>Заборонено використання читів та сторонніх програм для отримання переваги.</span></div>
+          <div class="rule-item"><span class="rule-num">1.6</span><span>Заборонено будувати непристойні будівлі або малюнки.</span></div>
+          <div class="rule-item"><span class="rule-num">1.7</span><span>Заборонено обманювати інших гравців.</span></div>
+          <div class="rule-item"><span class="rule-num">1.8</span><span>Поважай інших гравців. Токсичність і образи заборонені.</span></div>
+          <div class="rule-item"><span class="rule-num">1.9</span><span>Реклама інших серверів або ресурсів заборонена без дозволу адміністрації.</span></div>
+          <div class="rule-item"><span class="rule-num">1.10</span><span>У чаті використовуй лише українську або англійську мову.</span></div>
+          <div class="rule-item"><span class="rule-num">1.11</span><span>Заборонено ламати структури спавну і доріг.</span></div>
+          <div class="rule-item"><span class="rule-num">1.12</span><span>Обман гравців або адміністрації карається <span class="rule-penalty">Перм-бан</span></span></div>
+          <div class="rule-item"><span class="rule-num">1.13</span><span>Заборонено просити в адмінів предмети чи привілеї.</span></div>
+          <div class="rule-item"><span class="rule-num">1.14</span><span>Адміністрація не компенсує втрату ресурсів через лаги, кіки чи дії читерів.</span></div>
+          <div class="rule-item"><span class="rule-num">1.15</span><span>Продаж, передача або зламування акаунтів, купівля за реальні гроші поза офіційним сайтом — <span class="rule-penalty">Перм-бан всіх акаунтів</span></span></div>
+        </div>
+      </div>
+
+      <div class="rule-group">
+        <div class="rule-group-header">👤 2. Реєстрація та нікнейми</div>
+        <div class="rules-list">
+          <div class="rule-item"><span class="rule-num">2.1</span><span>Нік повинен бути коректним — без образ, непристойностей та порушень правил. <span class="rule-penalty">Блокування акаунта</span></span></div>
+          <div class="rule-item"><span class="rule-num">2.2</span><span>Заборонено реєструвати нік, схожий на нік іншого гравця з метою ввести в оману.</span></div>
+        </div>
+      </div>
+
+      <div class="rule-group">
+        <div class="rule-group-header">🎮 3. Ігровий процес</div>
+        <div class="rules-list">
+          <div class="rule-item"><span class="rule-num">3.1</span><span>Заборонено завдавати шкоди проєкту: заливи, лаг-машини, баг'юз, дюпи.</span></div>
+          <div class="rule-item"><span class="rule-num">3.2</span><span>Лаг-машини та конструкції, що шкодять продуктивності сервера — <span class="rule-penalty">Бан акаунта</span></span></div>
+          <div class="rule-item"><span class="rule-num">3.3</span><span>Будівництво пасток без виходу (стійки для броні, рамки, пісок душ) — <span class="rule-penalty">Бан 25 днів + знесення будинку</span></span></div>
+          <div class="rule-item"><span class="rule-num">3.4</span><span>Перешкоджання роботі персоналу, фейкові скарги — <span class="rule-penalty">Бан 6 годин</span></span></div>
+          <div class="rule-item"><span class="rule-num">3.5</span><span>Флуд командами (напр. /pay більше 12 разів підряд) — <span class="rule-penalty">Кік → Бан 12 год</span></span></div>
+          <div class="rule-item"><span class="rule-num">3.6</span><span>Некоректний текст на табличках, у книгах, назвах регіонів — <span class="rule-penalty">Бан 5–30 днів</span></span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ── CTA ── -->
+<section class="cta-section">
+  <div class="container">
+    <h2>Готовий грати?<br><span>Приєднуйся зараз!</span></h2>
+    <p>Тисячі гравців вже будують свої світи на MineX. Твоя черга.</p>
+    <div class="btn-group">
+      <button class="btn-primary" onclick="copyIP()">📋 Скопіювати IP</button>
+      <a class="btn-secondary" href="https://discord.gg/1461670461921296590" target="_blank">💬 Discord</a>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-logo">MineX</div>
+  <p>© 2026–2027 MineX — Український Minecraft проєкт</p>
+  <p style="margin-top: 6px; font-size: 0.8rem;">Зроблено з любов'ю до чесної гри 🇺🇦</p>
+</footer>
+
+<!-- Toast notification -->
+<div id="toast">✅ IP скопійовано!</div>
+
+<script>
+  function copyIP() {
+    navigator.clipboard.writeText("minex.gameshare.pl").then(() => {
+      const toast = document.getElementById('toast');
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2500);
+    }).catch(() => {
+      prompt("Скопіюй IP вручну:", "minex.gameshare.pl");
+    });
+  }
+</script>
+
+</body>
+</html>
